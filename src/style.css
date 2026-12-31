@@ -1,0 +1,52 @@
+:root {
+  color: #e5e7eb;
+  background: #111827;
+  font-family: system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+#status {
+  margin: 0 0 0.75rem;
+}
+
+#terminal {
+  background: #000;
+  flex: 1;
+  min-height: 12rem;
+}
+
+#terminal .xterm {
+  height: 100%;
+  padding: 0.5rem;
+}
+
+#diagnostic-panel {
+  margin-top: 0.75rem;
+}
+
+#diagnostics {
+  max-height: 12rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}

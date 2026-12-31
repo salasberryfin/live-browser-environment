@@ -6,6 +6,7 @@ describe("bootStatusLabel", () => {
     expect(bootStatusLabel("idle")).toBe("Idle");
     expect(bootStatusLabel("booting")).toBe("Booting\u2026");
     expect(bootStatusLabel("ready")).toBe("Ready");
+    expect(bootStatusLabel("exited")).toBe("Exited");
     expect(bootStatusLabel("error")).toBe("Error");
   });
 });

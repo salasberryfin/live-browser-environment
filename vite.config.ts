@@ -4,6 +4,9 @@ export default defineConfig({
   build: {
     target: "es2022",
   },
+  optimizeDeps: {
+    exclude: ["unkernel"],
+  },
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
