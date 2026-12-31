@@ -12,7 +12,7 @@ if (!root) throw new Error("Missing app root");
 root.innerHTML = `
   <h1>${appTitle}</h1>
   <p id="status" role="status">${bootStatusLabel("booting")}</p>
-  <div id="terminal" aria-label="Linux terminal"></div>
+  <div id="terminal" aria-label="Linux terminal" aria-disabled="true"></div>
   <details id="diagnostic-panel">
     <summary>Diagnostics</summary>
     <pre id="diagnostics"></pre>
@@ -39,11 +39,23 @@ function appendDiagnostic(text: string) {
   diagnostics.textContent += text;
 }
 
+function setInputEnabled(enabled: boolean) {
+  term.options.disableStdin = !enabled;
+  terminalElement.setAttribute("aria-disabled", String(!enabled));
+}
+
 function showError(error: unknown) {
+  shell = undefined;
   status.textContent = bootStatusLabel("error");
-  term.options.disableStdin = true;
+  setInputEnabled(false);
   diagnosticPanel.open = true;
   appendDiagnostic(`\n${error instanceof Error ? error.message : String(error)}\n`);
+}
+
+function showExited() {
+  shell = undefined;
+  status.textContent = bootStatusLabel("exited");
+  setInputEnabled(false);
 }
 
 async function writeOutput(text: string) {
@@ -68,9 +80,15 @@ function resize() {
 }
 
 term.onData((data) => {
-  if (shell) void shell.write(data).catch(showError);
+  const activeShell = shell;
+  if (activeShell) {
+    void activeShell.write(data).catch((error: unknown) => {
+      if (shell === activeShell) showError(error);
+    });
+  }
 });
-window.addEventListener("resize", resize);
+const resizeObserver = new ResizeObserver(resize);
+resizeObserver.observe(terminalElement);
 
 async function boot() {
   const support = await checkSupport();
@@ -91,13 +109,20 @@ async function boot() {
   const consoleDecoder = new TextDecoder();
   vm.onOutput((bytes) => appendDiagnostic(consoleDecoder.decode(bytes, { stream: true })));
   vm.exited.then(() => {
-    term.options.disableStdin = true;
+    if (shell) showExited();
   });
 
-  shell = await vm.spawn(undefined, undefined, { cols: term.cols, rows: term.rows });
-  const reading = readOutput(shell.output);
-  void reading.catch(showError);
-  term.options.disableStdin = false;
+  const activeShell = await vm.spawn(undefined, undefined, { cols: term.cols, rows: term.rows });
+  shell = activeShell;
+  const reading = readOutput(activeShell.output);
+  void reading
+    .then(() => {
+      if (shell === activeShell) showExited();
+    })
+    .catch((error: unknown) => {
+      if (shell === activeShell) showError(error);
+    });
+  setInputEnabled(true);
   status.textContent = bootStatusLabel("ready");
   term.focus();
 }

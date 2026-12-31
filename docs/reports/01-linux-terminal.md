@@ -4,10 +4,11 @@
 
 - Added the pinned `unkernel` SDK and xterm.js.
 - Booted the Linux shell included in the kernel. This first change does not download a distro image.
-- Connected keyboard input, terminal output, and window resizing to a real guest pseudo-terminal.
+- Connected keyboard input, terminal output, and container resizing to a real guest pseudo-terminal.
 - Added browser support and boot error messages in a local diagnostics panel.
+- Disabled input and added an exited status when the guest shell or kernel exits.
 - Included the Unkernel and xterm.js license notices in the static build.
-- Added Playwright tests that boot the production site on localhost, run `echo`, and run `uname -s`.
+- Added Playwright tests for boot, terminal sizing, real shell commands, container resizing, and shell exit.
 
 ## Design decisions
 
@@ -45,6 +46,8 @@
 
 - Vite 8 copies `unkernel.wasm` into the production build when the SDK is excluded from dependency pre-bundling.
 - Reading the pseudo-terminal output must start before input is enabled. Otherwise the guest can block when its output buffer fills.
+- Window resize events do not cover flex layout changes. Observing the terminal container keeps xterm and the guest in sync.
+- FitAddon measures the parent container but subtracts padding from the xterm element, so terminal padding belongs on `.xterm`.
 - The echo test transforms lowercase text to uppercase. This proves that the command ran; seeing the typed command alone is not enough.
 - Node.js 22 cannot run the guest because it lacks JSPI. Node.js 24.20 works. Current Chromium also passes the browser tests.
 
@@ -53,7 +56,7 @@
 - `npm run typecheck`
 - `npm test`
 - `npm run build`
-- `npx playwright test` against the production build on localhost: 3 tests passed.
+- `npx playwright test` against the production build on localhost: 5 tests passed.
 
 ## Known limits
 

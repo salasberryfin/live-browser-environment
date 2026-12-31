@@ -30,7 +30,7 @@ The last command is only needed on Linux when the browser's system libraries are
 - `npm test` - run the Vitest unit tests.
 - `npm run test:e2e` - build, then run the Playwright tests against the static build on localhost.
 
-The browser tests boot the real Linux guest. They check that the page opens, `echo` prints the expected output, and `uname -s` prints `Linux`.
+The browser tests boot the real Linux guest. They check that the page opens, the terminal fits and refits with its container, `echo` prints the expected output, `uname -s` prints `Linux`, and shell exit disables further input.
 
 ## Reports
 
